@@ -54,7 +54,7 @@ body,
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 10px 16px 8px;
+  padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
   overflow: hidden;
   border-bottom: 2px solid rgba(255, 255, 255, 0.16);
   background: linear-gradient(180deg, #090c14 0%, #111521 60%, #070a10 100%);
@@ -329,6 +329,7 @@ body,
   position: relative;
   z-index: 2;
   flex: 1;
+  min-height: 0;
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
@@ -602,6 +603,9 @@ body,
   display: grid;
   grid-template-columns: 1fr 2px 1fr;
   min-height: 0;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
   background: var(--bg-panel);
 }
 
@@ -702,6 +706,8 @@ body,
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 0;
+  overflow: hidden;
   padding: 10px 14px;
   background: linear-gradient(160deg, #1a2234 0%, #121826 100%);
   border: 1.5px solid rgba(255, 255, 255, 0.14);
@@ -794,12 +800,14 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow-y: auto;
   padding: 16px;
 }
 
 .victory-card {
   width: 100%;
   max-width: 440px;
+  margin: auto;
   background: #121826;
   border: 1.5px solid rgba(255, 255, 255, 0.18);
   border-radius: 14px;
@@ -877,9 +885,51 @@ body,
 /* ==================== PORTRAIT PHONE ADJUSTMENTS ==================== */
 @media (max-width: 640px) and (orientation: portrait) {
   .battle-stage {
-    flex: 0 0 34%;
-    min-height: 170px;
-    padding: 8px 10px 4px;
+    flex: 0 0 28%;
+    min-height: 135px;
+    max-height: 210px;
+    padding: max(6px, env(safe-area-inset-top)) 10px 4px;
+  }
+
+  .hud-top {
+    gap: 6px;
+  }
+
+  .hud-name-row {
+    font-size: 0.7rem;
+    gap: 4px;
+  }
+
+  .hud-name,
+  .hud-hp-num {
+    white-space: nowrap;
+  }
+
+  .hud-hp-num small {
+    display: none;
+  }
+
+  .hp-bar-track {
+    height: 12px;
+  }
+
+  .hud-status-row {
+    min-height: 14px;
+  }
+
+  .vs-badge {
+    font-size: 0.92rem;
+    padding: 1px 8px;
+  }
+
+  .mini-btn {
+    font-size: 0.56rem;
+    padding: 2px 4px;
+  }
+
+  .floor-nameplate {
+    font-size: 0.65rem;
+    padding: 1px 6px;
   }
 
   .quiz-split {
@@ -887,12 +937,201 @@ body,
     grid-template-rows: 1fr 2px 1fr;
   }
 
+  .quiz-panel {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .quiz-header {
+    padding: 4px 8px;
+  }
+
+  .quiz-word {
+    font-size: clamp(1rem, 4.4vw, 1.35rem);
+  }
+
   .quiz-grid {
     gap: 6px;
   }
 
   .option-btn {
-    padding: 8px 10px;
+    padding: 6px 8px;
+    gap: 6px;
+    font-size: clamp(0.8rem, 3.6vw, 0.98rem);
+  }
+
+  .option-letter {
+    width: 24px;
+    height: 24px;
+    font-size: 0.8rem;
+  }
+}
+
+/* ==================== MOBILE LANDSCAPE / SHORT VIEWPORTS ==================== */
+@media (max-height: 540px) {
+  .battle-stage {
+    flex: 0 0 38%;
+    min-height: 112px;
+    max-height: 195px;
+    padding: max(4px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 2px max(12px, env(safe-area-inset-left));
+  }
+
+  .stage-watermark {
+    font-size: clamp(2.8rem, 11vw, 5.5rem);
+  }
+
+  .hud-top {
+    gap: 8px;
+  }
+
+  .hud-fighter {
+    gap: 2px;
+  }
+
+  .hud-name-row {
+    font-size: clamp(0.7rem, 1.5vw, 0.9rem);
+  }
+
+  .hud-tag {
+    padding: 0 4px;
+    font-size: 0.68em;
+  }
+
+  .hp-bar-track {
+    height: 10px;
+  }
+
+  .hud-status-row {
+    min-height: 0;
+  }
+
+  .combo-pill,
+  .shield-pill {
+    font-size: 0.6rem;
+    padding: 1px 5px;
+  }
+
+  .hud-center {
+    gap: 2px;
+  }
+
+  .vs-badge {
+    font-size: 0.85rem;
+    padding: 1px 8px;
+  }
+
+  .mini-btn {
+    font-size: 0.56rem;
+    padding: 1px 5px;
+  }
+
+  .arena-floor {
+    padding-bottom: 0;
+  }
+
+  .fighter-wrap {
+    max-height: 100%;
+  }
+
+  .fighter-shadow {
+    width: 56px;
+    height: 8px;
+  }
+
+  .hex-shield-svg {
+    width: 68px;
+    height: 68px;
+  }
+
+  .floor-nameplate {
+    display: none;
+  }
+
+  .quiz-panel {
+    padding: 6px 10px;
+    gap: 5px;
+  }
+
+  .quiz-header {
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .quiz-player-badge {
+    font-size: 0.64rem;
+    padding: 1px 5px;
+  }
+
+  .quiz-word {
+    font-size: clamp(0.92rem, 2.3vw, 1.35rem);
+    line-height: 1.15;
+  }
+
+  .quiz-category {
+    font-size: 0.6rem;
+  }
+
+  .quiz-grid {
+    gap: 5px;
+  }
+
+  .option-btn {
+    padding: 4px 8px;
+    gap: 6px;
+    font-size: clamp(0.76rem, 1.65vw, 0.96rem);
+    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+  }
+
+  .option-letter {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    font-size: 0.78rem;
+  }
+
+  .victory-backdrop {
+    padding: 10px;
+  }
+
+  .victory-card {
+    padding: 14px 18px;
+  }
+
+  .victory-title {
+    margin: 4px 0 10px;
+    font-size: 1.5rem;
+  }
+
+  .victory-stats {
+    margin-bottom: 12px;
+    padding: 8px;
+    font-size: 0.8rem;
+  }
+
+  .rematch-btn {
+    padding: 10px 16px;
+    font-size: 1rem;
+  }
+
+  .menu-back-btn {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-height: 400px) {
+  .battle-stage {
+    flex: 0 0 36%;
+    min-height: 100px;
+  }
+
+  .quiz-panel {
+    padding: 4px 8px;
+    gap: 4px;
+  }
+
+  .quiz-grid {
+    gap: 4px;
   }
 }
 
@@ -1020,8 +1259,9 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  padding: 20px 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: linear-gradient(180deg, #080b12 0%, #101522 55%, #070a10 100%);
 }
 
@@ -1085,6 +1325,7 @@ body,
   z-index: 3;
   width: 100%;
   max-width: 600px;
+  margin: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1302,7 +1543,7 @@ body,
   cursor: pointer;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 720px) and (orientation: portrait) {
   .menu-fighter {
     opacity: 0.28;
     height: 36vh;
@@ -1310,5 +1551,71 @@ body,
 
   .subject-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-height: 540px) {
+  .menu-shell {
+    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
+  .menu-fighter {
+    height: 62vh;
+    opacity: 0.4;
+  }
+
+  .menu-content {
+    max-width: 640px;
+    padding: 10px 16px;
+  }
+
+  .menu-eyebrow {
+    font-size: 0.66rem;
+    margin-bottom: 2px;
+  }
+
+  .menu-title {
+    font-size: clamp(1.45rem, 4.2vw, 2.1rem);
+  }
+
+  .menu-subtitle {
+    margin: 4px 0 8px;
+    font-size: 0.74rem;
+    line-height: 1.3;
+  }
+
+  .menu-section-label {
+    font-size: 0.66rem;
+    margin-bottom: 5px;
+  }
+
+  .subject-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .subject-card {
+    padding: 8px 10px;
+    gap: 3px;
+  }
+
+  .subject-name {
+    font-size: 1rem;
+  }
+
+  .subject-desc {
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+
+  .start-fight-btn {
+    padding: 9px 18px;
+    font-size: 1.05rem;
+  }
+
+  .menu-footer-hint {
+    margin-top: 6px;
+    font-size: 0.64rem;
   }
 }
