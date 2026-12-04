@@ -1,4 +1,8 @@
 import { OptionLetter, QuizOption, QuizQuestion, SubjectId, SubjectMeta } from './types';
+import {
+  generateCustomQuestion,
+  loadCustomTemarios,
+} from './customTemario';
 import { generateQuestion as generateEnglishQuestion } from './vocabularyBank';
 
 export const SUBJECTS: SubjectMeta[] = [
@@ -19,6 +23,19 @@ export const SUBJECTS: SubjectMeta[] = [
 ];
 
 export function getSubjectMeta(id: SubjectId): SubjectMeta {
+  if (id.startsWith('custom:')) {
+    const customId = id.slice('custom:'.length);
+    const custom = loadCustomTemarios().find((t) => t.id === customId);
+    if (custom) {
+      return {
+        id,
+        name: custom.name,
+        tag: custom.tag,
+        description: custom.description,
+        watermark: custom.watermark,
+      };
+    }
+  }
   return SUBJECTS.find((s) => s.id === id) ?? SUBJECTS[0];
 }
 
@@ -137,6 +154,13 @@ export function generateQuestionForSubject(
   subject: SubjectId,
   excludePrompts: string[] = []
 ): QuizQuestion {
+  if (subject.startsWith('custom:')) {
+    const customId = subject.slice('custom:'.length);
+    const custom = loadCustomTemarios().find((t) => t.id === customId);
+    if (custom && custom.items.length > 0) {
+      return generateCustomQuestion(custom, excludePrompts);
+    }
+  }
   if (subject === 'math') {
     return generateMathQuestion(excludePrompts);
   }

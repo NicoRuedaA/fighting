@@ -1,6 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
+import {
+  deleteCustomTemario,
+  loadCustomTemarios,
+} from '../domain/customTemario';
 import { SUBJECTS } from '../domain/questionGenerator';
-import { SubjectId } from '../domain/types';
+import { CustomTemario, SubjectId } from '../domain/types';
+import { TemarioUploadModal } from './TemarioUploadModal';
 
 interface MainMenuProps {
   selectedSubject: SubjectId;
@@ -13,6 +18,36 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   onSelectSubject,
   onStart,
 }) => {
+  const [customTemarios, setCustomTemarios] = useState<CustomTemario[]>(() =>
+    loadCustomTemarios()
+  );
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
+
+  const handleTemarioCreated = (
+    temario: CustomTemario,
+    startImmediately: boolean
+  ) => {
+    const newId: SubjectId = `custom:${temario.id}`;
+    setCustomTemarios(loadCustomTemarios());
+    setIsUploadOpen(false);
+    onSelectSubject(newId);
+    if (startImmediately) {
+      onStart(newId);
+    }
+  };
+
+  const handleDeleteCustom = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    temarioId: string
+  ) => {
+    e.stopPropagation();
+    const remaining = deleteCustomTemario(temarioId);
+    setCustomTemarios(remaining);
+    if (selectedSubject === `custom:${temarioId}`) {
+      onSelectSubject('english');
+    }
+  };
+
   return (
     <main className="menu-shell">
       <div className="menu-crimson-band" aria-hidden="true" />
@@ -78,7 +113,60 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               </button>
             );
           })}
+
+          {customTemarios.map((temario) => {
+            const customId: SubjectId = `custom:${temario.id}`;
+            const isSelected = selectedSubject === customId;
+            return (
+              <div
+                key={customId}
+                role="radio"
+                tabIndex={0}
+                aria-checked={isSelected}
+                className={`subject-card subject-custom ${
+                  isSelected ? 'subject-selected' : ''
+                }`}
+                onClick={() => onSelectSubject(customId)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectSubject(customId);
+                  }
+                }}
+                data-testid={`subject-${customId}`}
+              >
+                <div className="subject-card-top">
+                  <span className="subject-tag">{temario.tag}</span>
+                  <div className="subject-card-actions">
+                    <span className="subject-check">
+                      {isSelected ? 'SELECTED' : 'SELECT'}
+                    </span>
+                    <button
+                      type="button"
+                      className="subject-delete-btn"
+                      onClick={(e) => handleDeleteCustom(e, temario.id)}
+                      aria-label={`Eliminar ${temario.name}`}
+                      title="Eliminar temario"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+                <div className="subject-name">{temario.name}</div>
+                <p className="subject-desc">{temario.description}</p>
+              </div>
+            );
+          })}
         </div>
+
+        <button
+          type="button"
+          className="upload-trigger-btn"
+          onClick={() => setIsUploadOpen(true)}
+          data-testid="open-upload-temario-btn"
+        >
+          + SUBIR TEMARIO (.TXT / .CSV)
+        </button>
 
         <button
           type="button"
@@ -94,6 +182,12 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           I/O/J/K
         </div>
       </div>
+
+      <TemarioUploadModal
+        isOpen={isUploadOpen}
+        onClose={() => setIsUploadOpen(false)}
+        onCreated={handleTemarioCreated}
+      />
     </main>
   );
 };

@@ -2,7 +2,26 @@ export type PlayerId = 'p1' | 'p2';
 
 export type OptionLetter = 'A' | 'B' | 'C' | 'D';
 
-export type SubjectId = 'english' | 'math';
+export type BuiltInSubjectId = 'english' | 'math';
+
+export type SubjectId = BuiltInSubjectId | `custom:${string}`;
+
+export interface CustomQuestionItem {
+  prompt: string;
+  correct: string;
+  distractors?: [string, string, string];
+  category?: string;
+}
+
+export interface CustomTemario {
+  id: string;
+  name: string;
+  tag: string;
+  description: string;
+  watermark: string;
+  items: CustomQuestionItem[];
+  createdAt: number;
+}
 
 export interface SubjectMeta {
   id: SubjectId;
